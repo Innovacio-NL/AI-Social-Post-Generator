@@ -198,10 +198,7 @@ Deno.serve(async (req: Request) => {
     const data = await response.json();
     const fullText = data.choices?.[0]?.message?.content || "";
 
-    const posts = fullText
-      .split("---POST_SEPARATOR---")
-      .map((s: string) => s.trim())
-      .filter((s: string) => s.length > 0);
+    const posts = splitGeneratedPosts(fullText);
 
     if (posts.length === 0) {
       return respond({ error: "No posts were generated" }, 500);
@@ -221,3 +218,27 @@ Deno.serve(async (req: Request) => {
     return respond({ error: "Internal server error" }, 500);
   }
 });
+
+function splitGeneratedPosts(fullText: string): string[] {
+  const delimitedPosts = fullText
+    .split("---POST_SEPARATOR---")
+    .map((post: string) => post.trim())
+    .filter((post: string) => post.length > 0);
+
+  if (delimitedPosts.length > 1) return delimitedPosts;
+
+  const singlePost = delimitedPosts[0] ?? fullText.trim();
+  const numberedPostStarts = [...singlePost.matchAll(
+    /^\s*(?:(?:post|variation|versie)\s*)?(?:[1-5])\s*[.):\-]\s+/gim
+  )];
+
+  if (numberedPostStarts.length > 1) {
+    return numberedPostStarts.map((match, index) => {
+      const start = match.index! + match[0].length;
+      const end = numberedPostStarts[index + 1]?.index ?? singlePost.length;
+      return singlePost.slice(start, end).trim();
+    }).filter((post) => post.length > 0);
+  }
+
+  return singlePost ? [singlePost] : [];
+}

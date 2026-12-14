@@ -1,0 +1,8 @@
+[functions.conduct-research]
+verify_jwt = true
+
+[functions.generate-post]
+verify_jwt = true
+
+[functions.generate-questions]
+verify_jwt = true

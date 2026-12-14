@@ -1,0 +1,17 @@
+{
+  "projectId": "67555218",
+  "functions": {
+    "conduct-research": {
+      "hasChanged": false,
+      "hash": "ef9b39881413b594679cfebb267a0935ba1028ab093074fade57055a0f0d1757"
+    },
+    "generate-post": {
+      "hasChanged": false,
+      "hash": "21f6a0831e6121a12d7bccdcf7055d496582e100874f0be787d6d790a010772e"
+    },
+    "generate-questions": {
+      "hasChanged": false,
+      "hash": "e61452b65f24ad0cf21cbdcd788c0103d46342efe86d7071df6c9ef2761aa19f"
+    }
+  }
+}

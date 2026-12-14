@@ -424,20 +424,28 @@ export default function PostGenerator() {
                 </p>
               </div>
 
-              {/* Dot Indicators */}
-              <div className="flex items-center justify-center gap-2 mt-4">
+              {/* Variation tabs */}
+              <div
+                role="tablist"
+                aria-label="Generated post variations"
+                className="flex gap-2 mt-4 overflow-x-auto pb-1"
+              >
                 {variations.map((_, i) => (
                   <button
                     key={i}
+                    role="tab"
+                    aria-selected={i === activeIndex}
                     onClick={() => setActiveIndex(i)}
-                    className={`w-2 h-2 rounded-full transition-all ${
+                    className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
                       i === activeIndex
-                        ? 'bg-teal-600 w-6'
+                        ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
                         : savedIndexes.has(i)
-                          ? 'bg-teal-300'
-                          : 'bg-slate-300 hover:bg-slate-400'
+                          ? 'bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100'
+                          : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-100 hover:text-slate-700'
                     }`}
-                  />
+                  >
+                    {t.postGenerator.variationLabels[i] || `Post ${i + 1}`}
+                  </button>
                 ))}
               </div>
             </div>

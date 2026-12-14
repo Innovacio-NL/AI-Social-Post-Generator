@@ -2,27 +2,32 @@
 
 ## Product intent & audience
 
-- AI-assisted LinkedIn post generator (Vite + React + Tailwind). Users generate posts from questions/prompts, save drafts, review past posts, and copy final text to LinkedIn.
-- Post quality on LinkedIn matters: formatting must survive pasting into LinkedIn (which doesn't render Markdown).
+- AI-gegenereerde LinkedIn-postgenerator (Vite + React + Tailwind). Gebruikers genereren posts vanuit vragen/prompts, slaan concepten op, bekijken eerdere posts en kopiëren de definitieve tekst naar LinkedIn.
+- Postkwaliteit is belangrijk: opmaak moet overleven bij het plakken in LinkedIn (dat geen Markdown rendert).
+- De app gebruikt Supabase (edge function voor de postgenerator) met een lokale Supabase-configuratie die voor publicatie geregistreerd moet zijn.
 
 ## Brand personality & voice
 
-- (No explicit brand voice established yet; inferred focus on polished, production-ready output.)
+- Nog geen expliciete brand voice; impliciete focus op gepolijste, productieklare output.
 
 ## Visual design & UX direction
 
-- Post output is rendered in a modal with `white-space: pre-wrap` to preserve AI-generated line breaks exactly.
-- Uses JSX + Tailwind + lucide-react icons (per template conventions in `.bolt/prompt`).
+- Gegenereerde post-varianten worden **altijd als afzonderlijke tabbladen** getoond (nooit onder elkaar), met navigatie via de tabbladen zelf én **Vorige/Volgende**-knoppen.
+- Post-output wordt in een modal gerenderd met `white-space: pre-wrap` om regelafbrekingen exact te behouden.
+- JSX + Tailwind + lucide-react-iconen volgens template-conventies (zie `.bolt/prompt`).
 
 ## Decisions, constraints & rationale
 
-- `formatForLinkedIn()` utility converts Markdown `**text**` to Unicode sans-serif bold characters; applied at display and copy-to-clipboard time, since LinkedIn strips Markdown styling.
-- Formatting is applied at render/copy time only — saved drafts and past posts retain original `**` markers in storage; only newly displayed content is transformed.
-- Verified: no regex or sanitizer strips non-ASCII/emojis from AI responses (only `<think>`-tag cleanup regexes exist in the question generator); intentionally left absent to preserve emojis and Unicode bold.
-- Verified: LinkedIn platformGuide does not forbid emojis — no changes needed there.
+- `formatForLinkedIn()` zet Markdown `**tekst**` om naar Unicode-bold; toegepast bij weergave én kopiëren, omdat LinkedIn Markdown stript.
+- Opmaak alleen bij render/copy; opgeslagen concepten en eerdere posts behouden de `**`-markers in storage.
+- Geverifieerd: geen regex/sanitizer verwijdert non-ASCII/emoji's uit AI-responses (alleen `<think>`-cleanup in de vraaggenerator); bewust afwezig gehouden.
+- Geverifieerd: LinkedIn platformGuide verbiedt emoji's niet.
+- **Robuuste splitsing van AI-output (nieuw)**: de AI levert soms meerdere posts zonder het verwachte scheidingsteken; de parsing is robuust gemaakt zodat varianten altijd apart worden. Genummerde antwoorden zonder scheidingsteken worden automatisch gesplitst. Rationale: garandeert dat elke variant een eigen tabblad krijgt met correcte Vorige/Volgende-navigatie.
+- Publicatie van de postgenerator edge function vereist registratie in de lokale Supabase-configuratie; build kan slagen terwijl publicatie daardoor blokkeert.
 
 ## Open questions & assumptions
 
-- Should drafts/past posts ever be retroactively migrated to store formatted Unicode text, or keep markers in storage indefinitely?
-- Whether other platforms (if added later) need their own formatters analogous to `formatForLinkedIn()`.
-- Assumption: Unicode bold characters are acceptable to the user's audience despite minor accessibility/screen-reader tradeoffs.
+- Moeten concepten/eerdere posts ooit retrospectief worden gemigreerd naar opgeslagen Unicode-tekst, of blijven markers in storage?
+- Krijgen andere platforms (toekomstig) eigen formatters analoog aan `formatForLinkedIn()`?
+- Aanname: Unicode-bold is acceptabel voor de doelgroep ondanks kleine toegankelijkheids-/screenreader-afwegingen.
+- Aanname: de splitsingsfallback (op nummering) dekt de praktische variaties in AI-output; nieuwe uitzonderlijke outputformaten kunnen aanpassing vereisen.
