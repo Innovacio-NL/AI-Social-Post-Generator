@@ -23,14 +23,19 @@ function serviceClient() {
 
 async function getAdminCaller(req: Request) {
   const authHeader = req.headers.get("Authorization") ?? "";
+  const accessToken = authHeader.match(/^Bearer\\s+(.+)$/i)?.[1];
+  if (!accessToken) return null;
+
   const callerClient = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_ANON_KEY")!,
-    { global: { headers: { Authorization: authHeader } } },
   );
-  const { data, error } = await callerClient.auth.getUser();
-  if (error || !data.user || data.user.app_metadata?.role !== "admin") return null;
-  return data.user;
+  const { data, error } = await callerClient.auth.getUser(accessToken);
+  if (error || !data.user) return null;
+
+  const { data: currentUserData, error: currentUserError } = await serviceClient().auth.admin.getUserById(data.user.id);
+  if (currentUserError || !currentUserData.user || currentUserData.user.app_metadata?.role !== "admin") return null;
+  return currentUserData.user;
 }
 
 async function listAllUsers(adminClient: ReturnType<typeof serviceClient>) {

@@ -27,7 +27,13 @@ export default function AdminUsers() {
   const [success, setSuccess] = useState('');
 
   const adminRequest = useCallback(async (body: Record<string, unknown>) => {
-    const { data, error } = await supabase.functions.invoke('admin-users', { body });
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError || !sessionData.session) throw new Error(isNl ? 'Je sessie is verlopen. Log opnieuw in.' : 'Your session has expired. Please sign in again.');
+
+    const { data, error } = await supabase.functions.invoke('admin-users', {
+      body,
+      headers: { Authorization: `Bearer ${sessionData.session.access_token}` },
+    });
     if (error) {
       console.error('Admin action failed', error);
       let message = 'The admin action failed.';
@@ -39,7 +45,7 @@ export default function AdminUsers() {
     }
     if (!data || typeof data !== 'object') throw new Error('The admin action returned an invalid response.');
     return data as { users?: ManagedUser[]; user?: ManagedUser };
-  }, []);
+  }, [isNl]);
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
