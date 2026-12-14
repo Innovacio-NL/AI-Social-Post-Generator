@@ -4,8 +4,8 @@
 
 - AI-gegenereerde LinkedIn-postgenerator (Vite + React + Tailwind). Gebruikers genereren posts vanuit vragen/prompts, slaan concepten op, bekijken eerdere posts en kopiëren de definitieve tekst naar LinkedIn.
 - Postkwaliteit is belangrijk: opmaak moet overleven bij het plakken in LinkedIn (dat geen Markdown rendert).
-- De app gebruikt Supabase (edge function voor de postgenerator) met een lokale Supabase-configuratie die voor publicatie geregistreerd moet zijn.
-- Nu uitgebreid met een adminlaag: alleen admins mogen instellingen wijzigen en gebruikersbeheer uitvoeren (gebruikers aanmaken met e-mail + wachtwoord via beheerinterface).
+- Supabase-backend met edge function voor de postgenerator; lokale Supabase-configuratie moet voor publicatie geregistreerd zijn.
+- Adminlaag: alleen admins wijzigen instellingen en beheren gebruikers (aanmaken + rollen toekennen/intrekken).
 
 ## Brand personality & voice
 
@@ -13,27 +13,29 @@
 
 ## Visual design & UX direction
 
-- Gegenereerde post-varianten worden **altijd als afzonderlijke tabbladen** getoond (nooit onder elkaar), met navigatie via de tabbladen zelf én **Vorige/Volgende**-knoppen.
-- Post-output wordt in een modal gerenderd met `white-space: pre-wrap` om regelafbrekingen exact te behouden.
-- Admin-secties: aparte instellingenpagina (verborgen voor niet-admins in het menu, plus route-blokkering) en aparte gebruikersbeheerpagina met gebruikersoverzicht (e-mail, aanmaakdatum) en formulier om gebruikers aan te maken.
+- Gegenereerde post-varianten worden **altijd als afzonderlijke tabbladen** getoond (nooit onder elkaar), met navigatie via tabbladen én **Vorige/Volgende**-knoppen.
+- Post-output in een modal met `white-space: pre-wrap` om regelafbrekingen exact te behouden.
+- Aparte instellingenpagina (verborgen voor niet-admins in menu + route-blokkering) en aparte gebruikersbeheerpagina met gebruikersoverzicht (e-mail, aanmaakdatum, rol) en formulier om gebruikers aan te maken.
+- Duidelijke meldingen bij succes/fouten in beheeracties (bijv. e-mailadres bestaat al).
 - JSX + Tailwind + lucide-react-iconen volgens template-conventies (zie `.bolt/prompt`).
 
 ## Decisions, constraints & rationale
 
 - `formatForLinkedIn()` zet Markdown `**tekst**` om naar Unicode-bold; toegepast bij weergave én kopiëren, omdat LinkedIn Markdown stript.
 - Opmaak alleen bij render/copy; opgeslagen concepten en eerdere posts behouden de `**`-markers in storage.
-- Geverifieerd: geen regex/sanitizer verwijdert non-ASCII/emoji's uit AI-responses (alleen `<think>`-cleanup in de vraaggenerator); bewust afwezig gehouden.
-- Robuuste splitsing van AI-output: nummerde antwoorden zonder scheidingsteken worden automatisch gesplitst, zodat elke variant een eigen tabblad krijgt.
-- **Adminrol (nieuw)**: adminstatus wordt serverzijdig op accountniveau afgedwongen (niet door gebruikers zelf aanpasbaar, ook niet via aangepaste verzoeken). Instellingen worden centraal voor alle gebruikers geldend; gewone gebruikers gebruiken AI-instellingen alleen bij generatie.
-- **Gebruikersbeheer (nieuw)**: admins maken gebruikers aan met e-mail + wachtwoord; wachtwoorden worden na aanmaak nooit opnieuw getoond en nooit in de browser verwerkt buiten de beheeractie om. Gewone gebruikers kunnen geen adminrollen toekennen.
-- `support@innovacio.nl` is aangewezen als eerste adminaccount (wachtwoord: nooit in memory opslaan).
-- Publicatie van de postgenerator edge function vereist registratie in de lokale Supabase-configuratie; build kan slagen terwijl publicatie daardoor blokkeert.
+- Geverifieerd: geen regex/sanitizer verwijdert non-ASCII/emoji's uit AI-responses (alleen `<think>`-cleanup); bewust afwezig gehouden.
+- Robuuste splitsing van AI-output: nummerde antwoorden zonder scheidingsteken worden automatisch gesplitst per tabblad.
+- **Centrale instellingen (bevestigd door klant)**: instellingen gelden voor álle gebruikers; alleen admins kunnen ze bekijken/wijzigen; gewone gebruikers kunnen ze niet aanpassen, AI-functies lezen ze serverzijdig uit.
+- **Adminrol (bevestigd/uitgebreid)**: adminstatus serverzijdig op accountniveau afgedwongen. Admins kunnen gewone gebruikers admin maken én rechten intrekken, behalve bij het laatste overgebleven adminaccount. Admins kunnen hun eigen rechten niet per ongeluk verwijderen.
+- Gebruikersaanmaak en rolwijzigingen uitsluitend via beveiligde beheeractie; gevoelige Supabase-beheersleutel blijft buiten de browser; wachtwoorden worden nooit opnieuw getoond of in memory opgeslagen.
+- `support@innovacio.nl` is eerste admin met bestaand wachtwoord (niet gewijzigd).
+- Databasebeveiliging voor instellingen beperkt tot adminaccounts.
+- Publicatie van de edge function vereist registratie in de lokale Supabase-configuratie; build kan slagen terwijl publicatie daardoor blokkeert.
 
 ## Open questions & assumptions
 
-- Moeten concepten/eerdere posts ooit retrospectief worden gemigreerd naar opgeslagen Unicode-tekst, of blijven markers in storage?
+- Moeten concepten/eerdere posts ooit retrospectief worden gemigreerd naar Unicode-tekst in storage, of blijven `**`-markers staan?
 - Krijgen andere platforms (toekomstig) eigen formatters analoog aan `formatForLinkedIn()`?
-- Krijgen bestaande gebruikers óók een rol/status in het beheeroverzicht, en is alleen "aanmaken" voldoende (geen bewerken/verwijderen) voor nu?
-- Aanname: centrale AI-instellingen gelden voor alle gebruikers (bevestiging van de klant open).
-- Aanname: Unicode-bold is acceptabel voor de doelgroep ondanks kleine toegankelijkheidsafwegingen.
+- Is naast aanmaken + rol toekennen/intrekken ook bewerken/verwijderen van gebruikers gewenst?
+- Aanname: Unicode-bold is acceptabel ondanks kleine toegankelijkheidsafwegingen.
 - Aanname: de splitsingsfallback (op nummering) dekt praktische variaties in AI-output.
