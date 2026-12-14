@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
-import { supabase, supabaseConfigured } from './supabase';
+import { supabase, supabaseConfigured, supabaseUrl } from './supabase';
 
 interface AuthContextValue {
   session: Session | null;
@@ -14,6 +14,12 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+function clearLocalAuth() {
+  const projectRef = supabaseUrl.match(/^https?:\/\/([^./]+)\./)?.[1];
+  if (projectRef) localStorage.removeItem(`sb-${projectRef}-auth-token`);
+  sessionStorage.clear();
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
@@ -26,22 +32,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     supabase.auth.getSession()
       .then(async ({ data: { session } }) => {
+        if (!session) {
+          setSession(null);
+          return;
+        }
+
+        const { data: userData, error: userError } = await supabase.auth.getUser(session.access_token);
+        if (userError || !userData.user) {
+          clearLocalAuth();
+          setSession(null);
+          return;
+        }
+
         let activeSession = session;
-        if (session?.user && !session.user.app_metadata?.role) {
+        if (!session.user.app_metadata?.role) {
           const { data: refreshed } = await supabase.auth.refreshSession();
           activeSession = refreshed.session ?? session;
         }
-        if (activeSession?.user) {
-          const stored = sessionStorage.getItem('_uid');
-          if (stored && stored !== activeSession.user.id) {
-            sessionStorage.clear();
-          }
-          sessionStorage.setItem('_uid', activeSession.user.id);
+        const stored = sessionStorage.getItem('_uid');
+        if (stored && stored !== activeSession.user.id) {
+          sessionStorage.clear();
         }
+        sessionStorage.setItem('_uid', activeSession.user.id);
         setSession(activeSession);
       })
       .catch(() => {
-        // Supabase unreachable — continue without a session
+        clearLocalAuth();
+        setSession(null);
       })
       .finally(() => {
         setLoading(false);
@@ -77,7 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function signOut(): Promise<void> {
     await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
-    sessionStorage.clear();
+    clearLocalAuth();
     setSession(null);
   }
 

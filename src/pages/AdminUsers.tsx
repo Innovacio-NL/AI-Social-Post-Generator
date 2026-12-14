@@ -14,7 +14,7 @@ interface ManagedUser {
 
 export default function AdminUsers() {
   const { language } = useI18n();
-  const { session, user } = useAuth();
+  const { session, user, signOut } = useAuth();
   const isNl = language === 'nl';
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [email, setEmail] = useState('');
@@ -37,15 +37,21 @@ export default function AdminUsers() {
     if (error) {
       console.error('Admin action failed', error);
       let message = 'The admin action failed.';
+      let status = 0;
       if ('context' in error && error.context instanceof Response) {
+        status = error.context.status;
         const errorBody = await error.context.json().catch(() => null) as { error?: unknown } | null;
         if (typeof errorBody?.error === 'string') message = errorBody.error;
+      }
+      if (status === 401) {
+        await signOut();
+        throw new Error(isNl ? 'Je sessie is verlopen. Log opnieuw in.' : 'Your session has expired. Please sign in again.');
       }
       throw new Error(message);
     }
     if (!data || typeof data !== 'object') throw new Error('The admin action returned an invalid response.');
     return data as { users?: ManagedUser[]; user?: ManagedUser };
-  }, [isNl]);
+  }, [isNl, signOut]);
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
