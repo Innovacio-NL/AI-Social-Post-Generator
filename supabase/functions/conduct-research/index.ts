@@ -117,8 +117,12 @@ Deno.serve(async (req: Request) => {
         .update({ status: "In Progress" })
         .eq("id", topicId);
 
-      const { data: promptRows } = await supabase
-        .from("prompt_settings")
+      const settingsClient = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      );
+      const { data: promptRows } = await settingsClient
+        .from("global_prompt_settings")
         .select("key, value")
         .in("key", ["research_system", "research_user", "research_model"]);
       const custom: Record<string, string> = {};
@@ -177,8 +181,14 @@ Deno.serve(async (req: Request) => {
   }
 });
 
+interface ResearchTopic {
+  question?: string;
+  career?: string;
+  industry?: string;
+}
+
 async function runResearch(
-  topic: any,
+  topic: ResearchTopic,
   apiKey: string,
   language: string,
   systemTemplate: string,
@@ -227,8 +237,8 @@ async function runResearch(
     const summary = data.choices?.[0]?.message?.content?.trim();
     if (!summary) return { error: "Model returned empty content" };
     return { summary };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("runResearch failed", err);
-    return { error: err?.name === "AbortError" ? "Request timed out" : "Research could not be completed." };
+    return { error: err instanceof Error && err.name === "AbortError" ? "Request timed out" : "Research could not be completed." };
   }
 }

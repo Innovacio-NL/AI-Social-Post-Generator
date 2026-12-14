@@ -6,6 +6,7 @@ import {
   FileText,
   Archive,
   Settings,
+  Users,
   LogOut,
 } from 'lucide-react';
 import { useI18n, Language } from '../lib/i18n';
@@ -18,7 +19,7 @@ const languages: { code: Language; flag: string; label: string }[] = [
 
 export default function Sidebar() {
   const { t, language, setLanguage } = useI18n();
-  const { signOut, user } = useAuth();
+  const { signOut, user, isAdmin } = useAuth();
 
   const navItems = [
     { to: '/topics', label: t.sidebar.topicChoice, icon: Lightbulb },
@@ -26,7 +27,10 @@ export default function Sidebar() {
     { to: '/posts', label: t.sidebar.postGenerator, icon: PenTool },
     { to: '/drafts', label: t.sidebar.drafts, icon: FileText },
     { to: '/past-posts', label: t.sidebar.pastPosts, icon: Archive },
-    { to: '/settings', label: t.sidebar.settings, icon: Settings },
+    ...(isAdmin ? [
+      { to: '/settings', label: t.sidebar.settings, icon: Settings },
+      { to: '/admin/users', label: language === 'nl' ? 'Gebruikersbeheer' : 'User Management', icon: Users },
+    ] : []),
   ];
 
   return (

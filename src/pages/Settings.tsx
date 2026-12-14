@@ -345,7 +345,7 @@ export default function Settings() {
   useEffect(() => {
     if (!supabaseConfigured) { setLoading(false); return; }
     supabase
-      .from('prompt_settings')
+      .from('global_prompt_settings')
       .select('key, value')
       .then(({ data }) => {
         if (data) {
@@ -380,7 +380,7 @@ export default function Settings() {
       { key: section.systemKey, value: values[section.systemKey], updated_at: new Date().toISOString() },
       { key: section.userKey, value: values[section.userKey], updated_at: new Date().toISOString() },
     ];
-    const { error } = await supabase.from('prompt_settings').upsert(rows, { onConflict: 'user_id,key' });
+    const { error } = await supabase.from('global_prompt_settings').upsert(rows, { onConflict: 'key' });
     if (error) {
       console.error('Failed to save prompt settings', error);
       setSaveError(

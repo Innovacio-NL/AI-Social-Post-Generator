@@ -9,6 +9,7 @@ interface AuthContextValue {
   signIn: (email: string, password: string) => Promise<string | null>;
   signUp: (email: string, password: string) => Promise<string | null>;
   signOut: () => Promise<void>;
+  isAdmin: boolean;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -24,15 +25,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     supabase.auth.getSession()
-      .then(({ data: { session } }) => {
-        if (session?.user) {
+      .then(async ({ data: { session } }) => {
+        let activeSession = session;
+        if (session?.user && !session.user.app_metadata?.role) {
+          const { data: refreshed } = await supabase.auth.refreshSession();
+          activeSession = refreshed.session ?? session;
+        }
+        if (activeSession?.user) {
           const stored = sessionStorage.getItem('_uid');
-          if (stored && stored !== session.user.id) {
+          if (stored && stored !== activeSession.user.id) {
             sessionStorage.clear();
           }
-          sessionStorage.setItem('_uid', session.user.id);
+          sessionStorage.setItem('_uid', activeSession.user.id);
         }
-        setSession(session);
+        setSession(activeSession);
       })
       .catch(() => {
         // Supabase unreachable — continue without a session
@@ -73,8 +79,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
   }
 
+  const user = session?.user ?? null;
+  const isAdmin = user?.app_metadata?.role === 'admin';
+
   return (
-    <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, signIn, signUp, signOut }}>
+    <AuthContext.Provider value={{ session, user, loading, signIn, signUp, signOut, isAdmin }}>
       {children}
     </AuthContext.Provider>
   );

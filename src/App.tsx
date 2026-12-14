@@ -8,7 +8,19 @@ import PostGenerator from './pages/PostGenerator';
 import Drafts from './pages/Drafts';
 import PastPosts from './pages/PastPosts';
 import Settings from './pages/Settings';
+import AdminUsers from './pages/AdminUsers';
 import { Loader2 } from 'lucide-react';
+
+function AdminRoute({ children }: { children: React.ReactNode }) {
+  const { session, loading, isAdmin } = useAuth();
+
+  if (loading) {
+    return <div className="min-h-screen bg-slate-50 flex items-center justify-center"><Loader2 size={24} className="animate-spin text-slate-400" /></div>;
+  }
+
+  if (!session || !isAdmin) return <Navigate to="/topics" replace />;
+  return <>{children}</>;
+}
 
 function ProtectedLayout() {
   const { session, loading } = useAuth();
@@ -36,7 +48,8 @@ function ProtectedLayout() {
           <Route path="/posts" element={<PostGenerator />} />
           <Route path="/drafts" element={<Drafts />} />
           <Route path="/past-posts" element={<PastPosts />} />
-          <Route path="/settings" element={<Settings />} />
+          <Route path="/settings" element={<AdminRoute><Settings /></AdminRoute>} />
+          <Route path="/admin/users" element={<AdminRoute><AdminUsers /></AdminRoute>} />
         </Routes>
       </main>
     </div>

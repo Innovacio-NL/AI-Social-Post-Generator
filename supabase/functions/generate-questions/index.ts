@@ -109,8 +109,12 @@ Deno.serve(async (req: Request) => {
       return respond({ error: "Unauthorized" }, 401);
     }
 
-    const { data: promptRows } = await supabase
-      .from("prompt_settings")
+    const settingsClient = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+    const { data: promptRows } = await settingsClient
+      .from("global_prompt_settings")
       .select("key, value")
       .in("key", ["questions_system", "questions_user", "questions_model"]);
 

@@ -1,17 +1,21 @@
 {
   "projectId": "67555218",
   "functions": {
+    "admin-users": {
+      "hasChanged": false,
+      "hash": "5d7f8a164fbafbac564e7ab04a2b3be377755c084da9f07627d96f9f3cd06be0"
+    },
     "conduct-research": {
       "hasChanged": false,
-      "hash": "ef9b39881413b594679cfebb267a0935ba1028ab093074fade57055a0f0d1757"
+      "hash": "4cadb97193b89201b941b1d701ab7d9fb6e0c443f65ee55f6ce13c701153aa81"
     },
     "generate-post": {
       "hasChanged": false,
-      "hash": "21f6a0831e6121a12d7bccdcf7055d496582e100874f0be787d6d790a010772e"
+      "hash": "cc697ec4dfc3161a6666bac0d3b4d555eb88ef824a0ba1311b203ee36126cd6f"
     },
     "generate-questions": {
       "hasChanged": false,
-      "hash": "e61452b65f24ad0cf21cbdcd788c0103d46342efe86d7071df6c9ef2761aa19f"
+      "hash": "3c69f49a6eaba5d3f306a4e88a324fb7a366c00e0d831b05cec376a3c9c5cea5"
     }
   }
 }

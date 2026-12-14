@@ -136,8 +136,12 @@ Deno.serve(async (req: Request) => {
 
     const langName = languageNames[language] || "English";
 
-    const { data: promptRows } = await supabase
-      .from("prompt_settings")
+    const settingsClient = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+    const { data: promptRows } = await settingsClient
+      .from("global_prompt_settings")
       .select("key, value")
       .in("key", ["post_system", "post_user", "post_model"]);
     const custom: Record<string, string> = {};
@@ -229,7 +233,7 @@ function splitGeneratedPosts(fullText: string): string[] {
 
   const singlePost = delimitedPosts[0] ?? fullText.trim();
   const numberedPostStarts = [...singlePost.matchAll(
-    /^\s*(?:(?:post|variation|versie)\s*)?(?:[1-5])\s*[.):\-]\s+/gim
+    /^\s*(?:(?:post|variation|versie)\s*)?(?:[1-5])\s*[.):-]\s+/gim
   )];
 
   if (numberedPostStarts.length > 1) {
