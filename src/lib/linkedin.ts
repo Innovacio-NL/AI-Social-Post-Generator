@@ -1,6 +1,6 @@
 // Unicode Mathematical Sans-Serif Bold block: A-Z, a-z, 0-9.
-const SANS_BOLD_UPPER = 0x1d5d0;
-const SANS_BOLD_LOWER = 0x1d5ea;
+const SANS_BOLD_UPPER = 0x1d5d4;
+const SANS_BOLD_LOWER = 0x1d5ee;
 const SANS_BOLD_DIGIT = 0x1d7ec;
 
 function toSansBold(ch: string): string {
