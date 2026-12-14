@@ -2,7 +2,7 @@ import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { Check, Loader2, Shield, Trash2, UserPlus, Users } from 'lucide-react';
 import { useI18n } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
-import { supabaseUrl } from '../lib/supabase';
+import { supabase } from '../lib/supabase';
 
 interface ManagedUser {
   id: string;
@@ -27,18 +27,19 @@ export default function AdminUsers() {
   const [success, setSuccess] = useState('');
 
   const adminRequest = useCallback(async (body: Record<string, unknown>) => {
-    const response = await fetch(`${supabaseUrl}/functions/v1/admin-users`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${session?.access_token ?? ''}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(body),
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(typeof data.error === 'string' ? data.error : 'The admin action failed.');
+    const { data, error } = await supabase.functions.invoke('admin-users', { body });
+    if (error) {
+      console.error('Admin action failed', error);
+      let message = 'The admin action failed.';
+      if ('context' in error && error.context instanceof Response) {
+        const errorBody = await error.context.json().catch(() => null) as { error?: unknown } | null;
+        if (typeof errorBody?.error === 'string') message = errorBody.error;
+      }
+      throw new Error(message);
+    }
+    if (!data || typeof data !== 'object') throw new Error('The admin action returned an invalid response.');
     return data as { users?: ManagedUser[]; user?: ManagedUser };
-  }, [session?.access_token]);
+  }, []);
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
