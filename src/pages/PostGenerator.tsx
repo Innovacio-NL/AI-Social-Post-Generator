@@ -19,6 +19,7 @@ import {
   History,
 } from 'lucide-react';
 import { supabase, supabaseConfigured, supabaseUrl } from '../lib/supabase';
+import { formatForLinkedIn } from '../lib/linkedin';
 import { useI18n } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
 
@@ -177,6 +178,12 @@ export default function PostGenerator() {
       setSavedIndexes((prev) => new Set(prev).add(index));
     }
     setSavingIndex(null);
+  }
+
+  // LinkedIn strips markdown, so swap **bold** markers for Unicode bold characters
+  // on display and when copying. Other platforms keep the raw text.
+  function displayContent(content: string, platform: string): string {
+    return platform === 'linkedin' ? formatForLinkedIn(content) : content;
   }
 
   async function handleCopy(content: string, index: number) {
@@ -412,8 +419,8 @@ export default function PostGenerator() {
               </div>
 
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 min-h-[160px] max-h-[400px] overflow-y-auto">
-                <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
-                  {activeVariation.content}
+                <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
+                  {displayContent(activeVariation.content, activeVariation.platform)}
                 </p>
               </div>
 
@@ -452,7 +459,12 @@ export default function PostGenerator() {
 
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => handleCopy(activeVariation.content, activeIndex)}
+                  onClick={() =>
+                    handleCopy(
+                      displayContent(activeVariation.content, activeVariation.platform),
+                      activeIndex
+                    )
+                  }
                   className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-600 border border-slate-200 rounded-lg hover:bg-white hover:border-slate-300 transition-all"
                 >
                   {copiedIndex === activeIndex ? (
