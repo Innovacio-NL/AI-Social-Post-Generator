@@ -76,7 +76,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function signOut(): Promise<void> {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
+    sessionStorage.clear();
+    setSession(null);
   }
 
   const user = session?.user ?? null;
