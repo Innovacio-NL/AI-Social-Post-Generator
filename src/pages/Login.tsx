@@ -1,5 +1,5 @@
 import { useState, FormEvent } from 'react';
-import { Sparkles, Mail, Lock, Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
 
@@ -88,11 +88,12 @@ export default function Login() {
       <div className="relative w-full max-w-sm">
         {/* Logo / branding */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-teal-600/20 border border-teal-500/30 mb-4">
-            <Sparkles size={22} className="text-teal-400" />
-          </div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Socials Generator</h1>
-          <p className="text-slate-400 text-sm mt-1">AI Content Studio</p>
+          <img
+            src="/Socials_Generator_Logo_wit.png"
+            alt="Socials Generator"
+            className="w-full max-w-[280px] h-auto mx-auto object-contain"
+          />
+          <p className="text-slate-400 text-sm mt-2">AI Content Studio</p>
         </div>
 
         {/* Card */}

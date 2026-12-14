@@ -37,8 +37,12 @@ export default function Sidebar() {
     <aside className="fixed left-0 top-0 h-full w-64 bg-slate-900 text-white flex flex-col z-50">
       <div className="px-6 py-6 border-b border-slate-700 flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h1 className="text-lg font-semibold tracking-tight">Socials Generator</h1>
-          <p className="text-xs text-slate-400 mt-0.5">AI Content Studio</p>
+          <img
+            src="/Socials_Generator_Logo_wit.png"
+            alt="Socials Generator"
+            className="w-full max-w-[168px] h-auto object-contain object-left"
+          />
+          <p className="text-xs text-slate-400 mt-1">AI Content Studio</p>
         </div>
 
         {/* Language selector */}
