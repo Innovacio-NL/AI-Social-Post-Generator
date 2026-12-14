@@ -23,7 +23,7 @@ function serviceClient() {
 
 async function getAdminCaller(req: Request) {
   const authHeader = req.headers.get("Authorization") ?? "";
-  const accessToken = authHeader.match(/^Bearer\\s+(.+)$/i)?.[1];
+  const accessToken = authHeader.match(/^Bearer\s+(.+)$/i)?.[1];
   if (!accessToken) return null;
 
   const callerClient = createClient(

@@ -5,7 +5,7 @@
 - AI-gegenereerde LinkedIn-postgenerator (Vite + React + Tailwind). Gebruikers genereren posts vanuit vragen/prompts, slaan concepten op, bekijken eerdere posts en kopiëren de definitieve tekst naar LinkedIn.
 - Postkwaliteit is belangrijk: opmaak moet overleven bij het plakken in LinkedIn (dat geen Markdown rendert).
 - Supabase-backend met edge function voor de postgenerator; lokale Supabase-configuratie moet voor publicatie geregistreerd zijn.
-- Adminlaag: alleen admins wijzigen instellingen en beheren gebruikers (aanmaken + rollen toekennen/intrekken).
+- Adminlaag: alleen admins wijzigen instellingen en beheren gebruikers.
 
 ## Brand personality & voice
 
@@ -16,9 +16,9 @@
 - Gegenereerde post-varianten worden **altijd als afzonderlijke tabbladen** getoond (nooit onder elkaar), met navigatie via tabbladen én **Vorige/Volgende**-knoppen.
 - Post-output in een modal met `white-space: pre-wrap` om regelafbrekingen exact te behouden.
 - Aparte instellingenpagina (verborgen voor niet-admins in menu + route-blokkering) en aparte gebruikersbeheerpagina.
-- Gebruikersoverzicht toont per gebruiker: e-mail, aanmaakdatum, rol én laatste inlog (datum + tijdstip, bijv. "14 dec 2026 14:32"); bij nooit ingelogd staat er "Nooit ingelogd".
+- Gebruikersoverzicht toont per gebruiker: e-mail, aanmaakdatum, rol én laatste inlog (datum + tijdstip); bij nooit ingelogd staat er "Nooit ingelogd".
 - Duidelijke meldingen bij succes/fouten in beheeracties (bijv. e-mailadres bestaat al).
-- JSX + Tailwind + lucide-react-iconen volgens template-conventies (zie `.bolt/prompt`).
+- Inlogpagina bevat uitsluitend het inlogformulier; geen registratielink of registratiescherm. JSX + Tailwind + lucide-react-iconen volgens template-conventies (zie `.bolt/prompt`).
 
 ## Decisions, constraints & rationale
 
@@ -26,11 +26,12 @@
 - Opmaak alleen bij render/copy; opgeslagen concepten en eerdere posts behouden de `**`-markers in storage.
 - Geverifieerd: geen regex/sanitizer verwijdert non-ASCII/emoji's uit AI-responses (alleen `<think>`-cleanup); bewust afwezig gehouden.
 - Robuuste splitsing van AI-output: nummerde antwoorden zonder scheidingsteken worden automatisch gesplitst per tabblad.
-- **Centrale instellingen (bevestigd door klant)**: instellingen gelden voor álle gebruikers; alleen admins kunnen ze bekijken/wijzigen; gewone gebruikers kunnen ze niet aanpassen, AI-functies lezen ze serverzijdig uit. Opgeslagen in tabel `global_prompt_settings` met RLS die lezen/schrijven alleen aan de admin-rol toestaat.
-- **Adminrol (bevestigd/uitgebreid)**: adminstatus serverzijdig op accountniveau afgedwongen, opgeslagen in `auth.users.raw_app_meta_data` (bewust níét in een gewone tabel, zodat gebruikers zichzelf niet via de databank admin kunnen maken). Admins kunnen gebruikers admin maken én rechten intrekken, behalve bij het laatste overgebleven adminaccount; admins kunnen hun eigen rechten niet per ongeluk verwijderen.
+- **Centrale instellingen (bevestigd door klant)**: instellingen gelden voor álle gebruikers; alleen admins kunnen ze bekijken/wijzigen; AI-functies lezen ze serverzijdig uit. Opgeslagen in tabel `global_prompt_settings` met RLS die lezen/schrijven alleen aan de admin-rol toestaat.
+- **Adminrol**: serverzijdig op accountniveau afgedwongen via `auth.users.raw_app_meta_data` (bewust níét in een gewone tabel). Admins kunnen rollen toekennen/intrekken, behalve bij het laatste overgebleven adminaccount; admins kunnen hun eigen rechten niet per ongeluk verwijderen.
+- **Zelf-registratie verwijderd**: de registreerfunctie is volledig uit de inlogpagina én authenticatiecode gehaald. Nieuwe accounts worden uitsluitend door een admin aangemaakt via Gebruikersbeheer — dit sluit aan bij het admin-gestuurde gebruikersbeheer.
 - Gebruikersaanmaak, rolwijzigingen en ophalen van laatste-inloggegevens uitsluitend via beveiligde beheeractie `admin-users` (edge function, alleen voor admins); gevoelige Supabase-beheersleutel blijft buiten de browser; wachtwoorden worden nooit opnieuw getoond of in memory opgeslagen.
 - `support@innovacio.nl` is eerste admin met bestaand wachtwoord (niet gewijzigd).
-- **Sessie-afhandeling**: bij opstarten wordt de opgeslagen sessie bij de server gevalideerd; een verlopen sessie (`session_not_found`) wordt automatisch gewist en de gebruiker moet opnieuw inloggen. Krijgt Gebruikersbeheer een 401, dan volgt automatische uitlog met nette melding. Gediagnosticeerd: terugkerende 401's op `admin-users` werden veroorzaakt door een dode lokale sessie, niet door rechten.
+- **Sessie-afhandeling**: opgeslagen sessie wordt bij opstarten gevalideerd; verlopen sessie (`session_not_found`) wordt automatisch gewist. 401 op `admin-users` → automatische uitlog met nette melding. Eerder gediagnosticeerd: terugkerende 401's kwamen door een dode lokale sessie, niet door rechten.
 - Publicatie van de edge function vereist registratie in de lokale Supabase-configuratie; build kan slagen terwijl publicatie daardoor blokkeert.
 
 ## Open questions & assumptions

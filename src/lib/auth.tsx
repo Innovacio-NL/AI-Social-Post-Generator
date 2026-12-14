@@ -7,7 +7,6 @@ interface AuthContextValue {
   user: User | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<string | null>;
-  signUp: (email: string, password: string) => Promise<string | null>;
   signOut: () => Promise<void>;
   isAdmin: boolean;
 }
@@ -86,12 +85,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return null;
   }
 
-  async function signUp(email: string, password: string): Promise<string | null> {
-    const { error } = await supabase.auth.signUp({ email, password });
-    if (error) return error.message;
-    return null;
-  }
-
   async function signOut(): Promise<void> {
     await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
     clearLocalAuth();
@@ -102,7 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const isAdmin = user?.app_metadata?.role === 'admin';
 
   return (
-    <AuthContext.Provider value={{ session, user, loading, signIn, signUp, signOut, isAdmin }}>
+    <AuthContext.Provider value={{ session, user, loading, signIn, signOut, isAdmin }}>
       {children}
     </AuthContext.Provider>
   );
